@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="fintech-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FSL PAGOS" />
+  <title>FSL PAGOS · v2.0.0 | by Fran SaLou</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2a;
+      --surface-2: #1b2438;
+      --border: rgba(255,255,255,0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-grad: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 18px;
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+    }
+    [data-theme="fintech-light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: rgba(15,23,42,0.08);
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-grad: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%);
+    }
+    [data-theme="emerald"] {
+      --bg: #041511;
+      --surface: #0a241e;
+      --surface-2: #11352c;
+      --border: rgba(16,185,129,0.15);
+      --text: #ecfdf5;
+      --muted: #6ee7b7;
+      --primary: #10b981;
+      --primary-grad: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+    }
+    [data-theme="gold"] {
+      --bg: #12100c;
+      --surface: #1e1b14;
+      --surface-2: #2b261c;
+      --border: rgba(245,158,11,0.16);
+      --text: #fefce8;
+      --muted: #d6c79c;
+      --primary: #f59e0b;
+      --primary-grad: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(84px + var(--safe-bottom));
+      transition: background 0.25s, color 0.25s;
+    }
+
+    /* Top Header */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    [data-theme="fintech-light"] header { background: rgba(255,255,255,0.88); }
+    .brand { display: flex; flex-direction: column; }
+    .brand-title { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.4px; display: flex; align-items: center; gap: 6px; }
+    .badge-ver {
+      font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+      background: rgba(59,130,246,0.18); color: var(--primary); border: 1px solid rgba(59,130,246,0.3);
+    }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 99px; padding: 6px 11px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+
+    /* Container */
+    main { max-width: 680px; margin: 0 auto; padding: 14px 16px; }
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Month Navigator */
+    .month-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 8px 12px; margin-bottom: 14px;
+    }
+    .month-bar button {
+      background: var(--surface-2); border: none; color: var(--text);
+      width: 34px; height: 34px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .month-label { font-weight: 700; font-size: 0.95rem; text-transform: capitalize; }
+
+    /* Hero Wallet Card */
+    .wallet-card {
+      background: var(--primary-grad);
+      border-radius: 22px; padding: 20px; color: #fff;
+      box-shadow: 0 14px 30px rgba(37,99,235,0.28);
+      margin-bottom: 16px; position: relative; overflow: hidden;
+    }
+    .wallet-card::after {
+      content: ""; position: absolute; right: -30px; top: -30px;
+      width: 140px; height: 140px; border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+    }
+    .wallet-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; opacity: 0.9; }
+    .wallet-amount { font-size: 2rem; font-weight: 800; margin: 6px 0 12px; letter-spacing: -0.5px; }
+    .progress-track {
+      height: 8px; background: rgba(0,0,0,0.25); border-radius: 99px; overflow: hidden; margin-bottom: 12px;
+    }
+    .progress-fill { height: 100%; background: #34d399; border-radius: 99px; transition: width 0.35s ease; }
+    .wallet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 12px; }
+    .wallet-stat span { display: block; font-size: 0.7rem; opacity: 0.85; }
+    .wallet-stat strong { font-size: 0.9rem; font-weight: 700; }
+
+    /* Traffic Light Chips */
+    .filter-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .chip {
+      flex: 0 0 auto; padding: 7px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Cards / Timeline Items */
+    .section-title { font-size: 0.85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 14px 0 10px; }
+    .pay-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      transition: transform 0.15s;
+    }
+    .pay-item.paid { opacity: 0.68; }
+    .pay-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .status-dot {
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot-overdue { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+    .dot-soon { background: var(--warning); box-shadow: 0 0 10px var(--warning); }
+    .dot-ok { background: var(--primary); }
+    .dot-paid { background: var(--success); }
+
+    .pay-info { min-width: 0; }
+    .pay-name { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pay-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .quota-badge {
+      background: var(--surface-2); padding: 2px 7px; border-radius: 6px; font-weight: 700; color: var(--text);
+    }
+
+    .pay-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .pay-amount { font-weight: 800; font-size: 0.98rem; }
+    .pay-actions { display: flex; gap: 6px; }
+    .btn-check {
+      border: none; border-radius: 10px; padding: 6px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+      background: rgba(16,185,129,0.16); color: var(--success);
+    }
+    .btn-check.is-paid { background: var(--success); color: #fff; }
+    .btn-icon {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; padding: 5px 8px; font-size: 0.75rem; cursor: pointer;
+    }
+
+    /* Calendar Grid */
+    .cal-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; margin-top: 10px; }
+    .cal-head { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .cal-day {
+      aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 600; background: var(--surface-2); position: relative; cursor: pointer;
+    }
+    .cal-day.empty { background: transparent; cursor: default; }
+    .cal-day.selected { outline: 2px solid var(--primary); }
+    .cal-dots { display: flex; gap: 2px; margin-top: 2px; }
+    .cal-dots i { width: 5px; height: 5px; border-radius: 50%; display: block; }
+
+    /* Charts */
+    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .chart-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 12px; }
+    canvas { width: 100%; height: 210px; display: block; }
+
+    /* Settings */
+    .setting-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .setting-row:last-child { border-bottom: none; }
+    select, input {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 0.86rem;
+    }
+    .btn-block {
+      width: 100%; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 0.7rem; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn svg { width: 22px; height: 22px; }
+    .fab-add {
+      width: 48px; height: 48px; border-radius: 16px; background: var(--primary-grad);
+      color: #fff; border: none; font-size: 1.6rem; font-weight: 700; margin: -18px auto 0;
+      box-shadow: 0 8px 20px rgba(37,99,235,0.45); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--surface); width: 100%; max-width: 600px; border-radius: 24px 24px 0 0;
+      padding: 20px 18px calc(20px + var(--safe-bottom)); max-height: 90vh; overflow-y: auto;
+      border-top: 1px solid var(--border);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    @media print {
+      nav.bottom-nav, .header-actions, .filter-chips, .btn-check, .btn-icon { display: none !important; }
+      body { background: #fff; color: #000; padding: 0; }
+      .wallet-card { background: #1e293b !important; color: #fff !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-title">FSL PAGOS <span class="badge-ver">v2.0.0</span></div>
+    <div class="brand-sub">Fintech Edition · by Fran SaLou</div>
+  </div>
+  <div class="header-actions">
+    <button class="pill-btn" id="btnCurrencyToggle">ARS ⇄ USD</button>
+    <button class="pill-btn" id="btnInstallPWA" style="display:none; background:var(--primary); color:#fff;">📲 Instalar</button>
+  </div>
+</header>
+
+<main>
+  <!-- Month Selector -->
+  <div class="month-bar">
+    <button id="prevMonth">‹</button>
+    <div class="month-label" id="currentMonthLabel">Diciembre 2026</div>
+    <button id="nextMonth">›</button>
+  </div>
+
+  <!-- VIEW 1: RESUMEN -->
+  <section id="view-home" class="view active">
+    <div class="wallet-card">
+      <div class="wallet-top">
+        <span data-i18n="total_month">Total a pagar este mes</span>
+        <span id="fxBadge">1 USD = $1.200</span>
+      </div>
+      <div class="wallet-amount" id="heroTotal">$ 0</div>
+      <div class="progress-track"><div class="progress-fill" id="heroProgress" style="width:0%"></div></div>
+      <div class="wallet-grid">
+        <div class="wallet-stat"><span data-i18n="paid">Pagado</span><strong id="statPaid">$ 0</strong></div>
+        <div class="wallet-stat"><span data-i18n="pending">Pendiente</span><strong id="statPending">$ 0</strong></div>
+        <div class="wallet-stat"><span data-i18n="global_debt">Deuda Global</span><strong id="statGlobal">$ 0</strong></div>
+      </div>
+    </div>
+
+    <div class="filter-chips" id="filterChips">
+      <button class="chip active" data-filter="all" data-i18n="f_all">Todos</button>
+      <button class="chip" data-filter="overdue">🔴 <span data-i18n="f_overdue">Vencidos</span> (<span id="cntOverdue">0</span>)</button>
+      <button class="chip" data-filter="soon">🟡 <span data-i18n="f_soon">Pronto</span> (<span id="cntSoon">0</span>)</button>
+      <button class="chip" data-filter="ok">🔵 <span data-i18n="f_ok">Al día</span> (<span id="cntOk">0</span>)</button>
+      <button class="chip" data-filter="paid">🟢 <span data-i18n="f_paid">Pagados</span> (<span id="cntPaid">0</span>)</button>
+    </div>
+
+    <div class="section-title" data-i18n="commitments">Compromisos del Mes</div>
+    <div id="paymentsList"></div>
+  </section>
+
+  <!-- VIEW 2: AGENDA / CALENDARIO -->
+  <section id="view-calendar" class="view">
+    <div class="cal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong data-i18n="due_calendar">Calendario de Vencimientos</strong>
+        <button class="pill-btn" id="btnClearDay" style="font-size:0.72rem;" data-i18n="show_all_days">Ver todo el mes</button>
+      </div>
+      <div class="cal-grid" id="calendarGrid"></div>
+    </div>
+    <div class="section-title" id="agendaSubtitle" data-i18n="timeline">Extracto Cronológico</div>
+    <div id="agendaList"></div>
+  </section>
+
+  <!-- VIEW 3: ANALÍTICA -->
+  <section id="view-analytics" class="view">
+    <div class="chart-card">
+      <div class="chart-title" data-i18n="chart_cat">Distribución por Categoría</div>
+      <canvas id="chartCategory" width="600" height="240"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title" data-i18n="chart_proj">Proyección Próximos 6 Meses</div>
+      <canvas id="chartProjection" width="600" height="240"></canvas>
+    </div>
+  </section>
+
+  <!-- VIEW 4: AJUSTES -->
+  <section id="view-settings" class="view">
+    <div class="setting-card">
+      <div class="setting-row">
+        <span data-i18n="theme">Tema Visual</span>
+        <select id="selTheme">
+          <option value="fintech-dark">Fintech Dark</option>
+          <option value="fintech-light">Light Clean</option>
+          <option value="emerald">Esmeralda</option>
+          <option value="gold">Oro Nocturno</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="language">Idioma</span>
+        <select id="selLang">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+          <option value="pt">Português</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="base_currency">Moneda Consolidada</span>
+        <select id="selBaseCurrency">
+          <option value="ARS">ARS ($)</option>
+          <option value="USD">USD (US$)</option>
+          <option value="BRL">BRL (R$)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>Cotización 1 USD en ARS</span>
+        <input type="number" id="inpRateUSD" style="width:110px; text-align:right;" value="1200" />
+      </div>
+      <div class="setting-row">
+        <span>Cotización 1 BRL en ARS</span>
+        <input type="number" id="inpRateBRL" style="width:110px; text-align:right;" value="210" />
+      </div>
+    </div>
+
+    <div class="setting-card">
+      <strong style="font-size:0.88rem;" data-i18n="backup_export">Respaldo y Exportación</strong>
+      <button class="btn-block btn-primary" id="btnWhatsApp">📲 Copiar Resumen para WhatsApp</button>
+      <button class="btn-block btn-secondary" id="btnPrintPDF">📄 Imprimir / Guardar PDF</button>
+      <button class="btn-block btn-secondary" id="btnExportJSON">💾 Exportar Respaldo JSON</button>
+      <button class="btn-block btn-secondary" id="btnImportJSON">📂 Importar JSON (v1 / v2)</button>
+      <input type="file" id="fileImport" accept=".json" style="display:none;" />
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-view="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <span data-i18n="nav_home">Resumen</span>
+  </button>
+  <button class="nav-btn" data-view="calendar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span data-i18n="nav_cal">Agenda</span>
+  </button>
+  <button class="fab-add" id="btnOpenModal">+</button>
+  <button class="nav-btn" data-view="analytics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span data-i18n="nav_stats">Gráficos</span>
+  </button>
+  <button class="nav-btn" data-view="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span data-i18n="nav_settings">Ajustes</span>
+  </button>
+</nav>
+
+<!-- Add / Edit Modal -->
+<div class="modal-backdrop" id="itemModal">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong id="modalTitle" style="font-size:1.05rem;">Nuevo Compromiso</strong>
+      <button class="pill-btn" id="btnCloseModal">✕</button>
+    </div>
+    <form id="itemForm" class="form-grid">
+      <input type="hidden" id="editId" />
+      <div class="form-group full">
+        <label>Nombre / Descripción</label>
+        <input type="text" id="inpName" placeholder="Ej: Préstamo Banco Nación / Visa" required />
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select id="inpCategory">
+          <option value="Préstamo">Préstamo</option>
+          <option value="Tarjeta">Tarjeta de Crédito</option>
+          <option value="Compra Cuotas">Compra en Cuotas</option>
+          <option value="Servicio">Servicio / Fijo</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Moneda</label>
+        <select id="inpCurrency">
+          <option value="ARS">ARS ($)</option>
+          <option value="USD">USD (US$)</option>
+          <option value="BRL">BRL (R$)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Modo de Cálculo</label>
+        <select id="inpCalcMode">
+          <option value="direct">Cuota Final Directa</option>
+          <option value="tea">Calcular por Capital + TEA %</option>
+        </select>
+      </div>
+      <div class="form-group" id="grpAmount">
+        <label>Valor de Cuota</label>
+        <input type="number" step="0.01" id="inpAmount" placeholder="0.00" required />
+      </div>
+      <div class="form-group" id="grpTea" style="display:none;">
+        <label>TEA Anual (%)</label>
+        <input type="number" step="0.1" id="inpTea" placeholder="Ej: 75" />
+      </div>
+      <div class="form-group">
+        <label>Cantidad Total de Cuotas</label>
+        <input type="number" min="1" max="360" id="inpTotalQuotas" value="12" required />
+      </div>
+      <div class="form-group">
+        <label>Día de Vencimiento (1-31)</label>
+        <input type="number" min="1" max="31" id="inpDueDay" value="10" required />
+      </div>
+      <div class="form-group full">
+        <label>Mes de Primera Cuota (AAAA-MM)</label>
+        <input type="month" id="inpStartMonth" required />
+      </div>
+      <div class="form-group full">
+        <button type="submit" class="btn-block btn-primary">Guardar Compromiso</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'fsl_pagos_data_v2';
+const SETTINGS_KEY = 'fsl_pagos_settings_v2';
+
+const I18N = {
+  es: {
+    total_month: 'Total a pagar este mes', paid: 'Pagado', pending: 'Pendiente', global_debt: 'Deuda Global',
+    f_all: 'Todos', f_overdue: 'Vencidos', f_soon: 'Pronto', f_ok: 'Al día', f_paid: 'Pagados',
+    commitments: 'Compromisos del Mes', due_calendar: 'Calendario de Vencimientos',
+    show_all_days: 'Ver todo el mes', timeline: 'Extracto Cronológico',
+    chart_cat: 'Distribución por Categoría', chart_proj: 'Proyección Próximos 6 Meses',
+    theme: 'Tema Visual', language: 'Idioma', base_currency: 'Moneda Consolidada',
+    backup_export: 'Respaldo y Exportación', nav_home: 'Resumen', nav_cal: 'Agenda',
+    nav_stats: 'Gráficos', nav_settings: 'Ajustes'
+  },
+  en: {
+    total_month: 'Total due this month', paid: 'Paid', pending: 'Pending', global_debt: 'Global Debt',
+    f_all: 'All', f_overdue: 'Overdue', f_soon: 'Due Soon', f_ok: 'On Track', f_paid: 'Paid',
+    commitments: 'Monthly Commitments', due_calendar: 'Due Date Calendar',
+    show_all_days: 'Show whole month', timeline: 'Chronological Statement',
+    chart_cat: 'Breakdown by Category', chart_proj: 'Next 6 Months Projection',
+    theme: 'Visual Theme', language: 'Language', base_currency: 'Consolidated Currency',
+    backup_export: 'Backup & Export', nav_home: 'Summary', nav_cal: 'Schedule',
+    nav_stats: 'Charts', nav_settings: 'Settings'
+  },
+  pt: {
+    total_month: 'Total a pagar no mês', paid: 'Pago', pending: 'Pendente', global_debt: 'Dívida Global',
+    f_all: 'Todos', f_overdue: 'Vencidos', f_soon: 'Em breve', f_ok: 'Em dia', f_paid: 'Pagos',
+    commitments: 'Compromissos do Mês', due_calendar: 'Calendário de Vencimentos',
+    show_all_days: 'Ver mês inteiro', timeline: 'Extrato Cronológico',
+    chart_cat: 'Distribuição por Categoria', chart_proj: 'Projeção Próximos 6 Meses',
+    theme: 'Tema Visual', language: 'Idioma', base_currency: 'Moeda Consolidada',
+    backup_export: 'Backup e Exportação', nav_home: 'Resumo', nav_cal: 'Agenda',
+    nav_stats: 'Gráficos', nav_settings: 'Ajustes'
+  }
+};
+
+let state = {
+  viewYear: new Date().getFullYear(),
+  viewMonth: new Date().getMonth(), // 0-11
+  filter: 'all',
+  selectedDay: null,
+  items: [],
+  paidMap: {}, // key: `${itemId}_${YYYY-MM}` -> true
+  settings: {
+    theme: 'fintech-dark',
+    lang: 'es',
+    baseCurrency: 'ARS',
+    rateUSD: 1200,
+    rateBRL: 210
+  }
+};
+
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved) {
+      state.items = saved.items || [];
+      state.paidMap = saved.paidMap || {};
+    }
+    const set = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    if (set) state.settings = { ...state.settings, ...set };
+  } catch (e) {}
+
+  if (state.items.length === 0) {
+    const ym = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}`;
+    state.items = [
+      { id: 'demo1', name: 'Préstamo Personal Banco', category: 'Préstamo', currency: 'ARS', amount: 185000, totalQuotas: 18, dueDay: 10, startMonth: ym },
+      { id: 'demo2', name: 'Tarjeta Visa Resumen', category: 'Tarjeta', currency: 'ARS', amount: 320000, totalQuotas: 6, dueDay: 15, startMonth: ym },
+      { id: 'demo3', name: 'Suscripción / Equipo USD', category: 'Compra Cuotas', currency: 'USD', amount: 45, totalQuotas: 12, dueDay: 20, startMonth: ym }
+    ];
+  }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: state.items, paidMap: state.paidMap }));
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+}
+
+function toBase(amount, currency) {
+  let inARS = amount;
+  if (currency === 'USD') inARS = amount * (Number(state.settings.rateUSD) || 1200);
+  if (currency === 'BRL') inARS = amount * (Number(state.settings.rateBRL) || 210);
+
+  if (state.settings.baseCurrency === 'ARS') return inARS;
+  if (state.settings.baseCurrency === 'USD') return inARS / (Number(state.settings.rateUSD) || 1200);
+  if (state.settings.baseCurrency === 'BRL') return inARS / (Number(state.settings.rateBRL) || 210);
+  return inARS;
+}
+
+function fmtMoney(val, curr = state.settings.baseCurrency) {
+  const sym = curr === 'USD' ? 'US$ ' : curr === 'BRL' ? 'R$ ' : '$ ';
+  return sym + Number(val || 0).toLocaleString('es-AR', { minimumFractionDigits: curr === 'ARS' ? 0 : 2, maximumFractionDigits: curr === 'ARS' ? 0 : 2 });
+}
+
+function getQuotaForMonth(item, year, monthZero) {
+  const [sy, sm] = item.startMonth.split('-').map(Number);
+  const diff = (year - sy) * 12 + (monthZero + 1 - sm) + 1;
+  if (diff < 1 || diff > item.totalQuotas) return null;
+  return diff;
+}
+
+function getStatus(item, year, monthZero, isPaid) {
+  if (isPaid) return 'paid';
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const maxDay = new Date(year, monthZero + 1, 0).getDate();
+  const due = new Date(year, monthZero, Math.min(item.dueDay, maxDay));
+  const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) return 'overdue';
+  if (diffDays <= 5) return 'soon';
+  return 'ok';
+}
+
+function renderAll() {
+  document.documentElement.setAttribute('data-theme', state.settings.theme);
+  document.getElementById('selTheme').value = state.settings.theme;
+  document.getElementById('selLang').value = state.settings.lang;
+  document.getElementById('selBaseCurrency').value = state.settings.baseCurrency;
+  document.getElementById('inpRateUSD').value = state.settings.rateUSD;
+  document.getElementById('inpRateBRL').value = state.settings.rateBRL;
+
+  // Apply i18n
+  const dict = I18N[state.settings.lang] || I18N.es;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+
+  // Month label
+  const d = new Date(state.viewYear, state.viewMonth, 1);
+  const loc = state.settings.lang === 'en' ? 'en-US' : state.settings.lang === 'pt' ? 'pt-BR' : 'es-AR';
+  document.getElementById('currentMonthLabel').textContent = d.toLocaleDateString(loc, { month: 'long', year: 'numeric' });
+  document.getElementById('fxBadge').textContent = `1 USD = $${state.settings.rateUSD} · ${state.settings.baseCurrency}`;
+
+  const ymKey = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}`;
+  let totalMonth = 0, paidMonth = 0, globalDebt = 0;
+  let counts = { overdue: 0, soon: 0, ok: 0, paid: 0 };
+  const activeRows = [];
+
+  state.items.forEach(item => {
+    // Global remaining debt across all unpaid quotas
+    const [sy, sm] = item.startMonth.split('-').map(Number);
+    for (let q = 1; q <= item.totalQuotas; q++) {
+      const mIdx = (sm - 1) + (q - 1);
+      const yQ = sy + Math.floor(mIdx / 12);
+      const mQ = (mIdx % 12) + 1;
+      const k = `${item.id}_${yQ}-${String(mQ).padStart(2, '0')}`;
+      if (!state.paidMap[k]) globalDebt += toBase(item.amount, item.currency);
+    }
+
+    const qNum = getQuotaForMonth(item, state.viewYear, state.viewMonth);
+    if (!qNum) return;
+    const key = `${item.id}_${ymKey}`;
+    const isPaid = !!state.paidMap[key];
+    const status = getStatus(item, state.viewYear, state.viewMonth, isPaid);
+    const baseVal = toBase(item.amount, item.currency);
+
+    totalMonth += baseVal;
+    if (isPaid) paidMonth += baseVal;
+    counts[status]++;
+    activeRows.push({ item, qNum, key, isPaid, status, baseVal });
+  });
+
+  activeRows.sort((a, b) => a.item.dueDay - b.item.dueDay);
+
+  const pendingMonth = Math.max(0, totalMonth - paidMonth);
+  const pct = totalMonth > 0 ? Math.round((paidMonth / totalMonth) * 100) : 0;
+
+  document.getElementById('heroTotal').textContent = fmtMoney(totalMonth);
+  document.getElementById('heroProgress').style.width = pct + '%';
+  document.getElementById('statPaid').textContent = fmtMoney(paidMonth);
+  document.getElementById('statPending').textContent = fmtMoney(pendingMonth);
+  document.getElementById('statGlobal').textContent = fmtMoney(globalDebt);
+
+  document.getElementById('cntOverdue').textContent = counts.overdue;
+  document.getElementById('cntSoon').textContent = counts.soon;
+  document.getElementById('cntOk').textContent = counts.ok;
+  document.getElementById('cntPaid').textContent = counts.paid;
+
+  // Render list
+  const listEl = document.getElementById('paymentsList');
+  listEl.innerHTML = '';
+  const filtered = activeRows.filter(r => state.filter === 'all' || r.status === state.filter);
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:28px 10px;">Sin vencimientos en esta vista. Tocá + para agregar.</div>`;
+  } else {
+    filtered.forEach(r => listEl.appendChild(buildPayCard(r)));
+  }
+
+  renderCalendar(activeRows);
+  renderCharts();
+}
+
+function buildPayCard(r) {
+  const div = document.createElement('div');
+  div.className = 'pay-item' + (r.isPaid ? ' paid' : '');
+  const origStr = r.item.currency !== state.settings.baseCurrency ? ` (${fmtMoney(r.item.amount, r.item.currency)})` : '';
+  div.innerHTML = `
+    <div class="pay-left">
+      <div class="status-dot dot-${r.status}"></div>
+      <div class="pay-info">
+        <div class="pay-name">${r.item.name}</div>
+        <div class="pay-meta">
+          <span class="quota-badge">Cuota ${r.qNum}/${r.item.totalQuotas}</span>
+          <span>Día ${r.item.dueDay}</span>
+          <span>· ${r.item.category}</span>
+        </div>
+      </div>
+    </div>
+    <div class="pay-right">
+      <div class="pay-amount">${fmtMoney(r.baseVal)}<span style="font-size:0.7rem;color:var(--muted);font-weight:500;">${origStr}</span></div>
+      <div class="pay-actions">
+        <button class="btn-check ${r.isPaid ? 'is-paid' : ''}" data-toggle="${r.key}">${r.isPaid ? '✓ Pagado' : 'Marcar Pago'}</button>
+        <button class="btn-icon" data-edit="${r.item.id}">✎</button>
+        <button class="btn-icon" data-del="${r.item.id}">🗑</button>
+      </div>
+    </div>
+  `;
+  return div;
+}
+
+function renderCalendar(activeRows) {
+  const grid = document.getElementById('calendarGrid');
+  grid.innerHTML = '';
+  ['D','L','M','X','J','V','S'].forEach(d => {
+    const h = document.createElement('div');
+    h.className = 'cal-head';
+    h.textContent = d;
+    grid.appendChild(h);
+  });
+
+  const firstDay = new Date(state.viewYear, state.viewMonth, 1).getDay();
+  const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'cal-day empty';
+    grid.appendChild(empty);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-day' + (state.selectedDay === day ? ' selected' : '');
+    const dayRows = activeRows.filter(r => Math.min(r.item.dueDay, daysInMonth) === day);
+    const dotsHtml = dayRows.map(r => {
+      const c = r.status === 'paid' ? 'var(--success)' : r.status === 'overdue' ? 'var(--danger)' : r.status === 'soon' ? 'var(--warning)' : 'var(--primary)';
+      return `<i style="background:${c}"></i>`;
+    }).join('');
+    cell.innerHTML = `<span>${day}</span><div class="cal-dots">${dotsHtml}</div>`;
+    cell.onclick = () => {
+      state.selectedDay = state.selectedDay === day ? null : day;
+      renderAll();
+    };
+    grid.appendChild(cell);
+  }
+
+  const agList = document.getElementById('agendaList');
+  agList.innerHTML = '';
+  const rows = state.selectedDay
+    ? activeRows.filter(r => Math.min(r.item.dueDay, daysInMonth) === state.selectedDay)
+    : activeRows;
+  rows.forEach(r => agList.appendChild(buildPayCard(r)));
+}
+
+function renderCharts() {
+  // 1. Category Horizontal Bar Chart
+  const c1 = document.getElementById('chartCategory');
+  const ctx1 = c1.getContext('2d');
+  ctx1.clearRect(0, 0, c1.width, c1.height);
+
+  const catTotals = {};
+  state.items.forEach(item => {
+    const q = getQuotaForMonth(item, state.viewYear, state.viewMonth);
+    if (!q) return;
+    catTotals[item.category] = (catTotals[item.category] || 0) + toBase(item.amount, item.currency);
+  });
+
+  const entries = Object.entries(catTotals);
+  const maxCat = Math.max(...entries.map(e => e[1]), 1);
+  const colors = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b'];
+  const isLight = state.settings.theme === 'fintech-light';
+  const txtColor = isLight ? '#0f172a' : '#f8fafc';
+
+  if (entries.length === 0) {
+    ctx1.fillStyle = '#94a3b8';
+    ctx1.font = '15px sans-serif';
+    ctx1.fillText('Sin datos en el mes actual', 20, 40);
+  } else {
+    entries.forEach(([cat, val], idx) => {
+      const y = 24 + idx * 50;
+      const barW = Math.max(12, ((c1.width - 190) * val) / maxCat);
+      ctx1.fillStyle = txtColor;
+      ctx1.font = 'bold 14px sans-serif';
+      ctx1.fillText(cat, 10, y + 16);
+
+      ctx1.fillStyle = colors[idx % colors.length];
+      ctx1.beginPath();
+      ctx1.roundRect(150, y, barW, 24, 8);
+      ctx1.fill();
+
+      ctx1.fillStyle = txtColor;
+      ctx1.font = '13px sans-serif';
+      ctx1.fillText(fmtMoney(val), 158 + barW, y + 17);
+    });
+  }
+
+  // 2. 6-Month Projection Bar Chart
+  const c2 = document.getElementById('chartProjection');
+  const ctx2 = c2.getContext('2d');
+  ctx2.clearRect(0, 0, c2.width, c2.height);
+
+  const months = [];
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(state.viewYear, state.viewMonth + i, 1);
+    const y = d.getFullYear();
+    const m = d.getMonth();
+    let sum = 0;
+    state.items.forEach(it => {
+      if (getQuotaForMonth(it, y, m)) sum += toBase(it.amount, it.currency);
+    });
+    months.push({ label: d.toLocaleDateString('es-AR', { month: 'short' }), val: sum });
+  }
+  const maxM = Math.max(...months.map(m => m.val), 1);
+  months.forEach((m, i) => {
+    const colW = 54;
+    const x = 35 + i * 92;
+    const barH = Math.max(8, (145 * m.val) / maxM);
+    const y = 185 - barH;
+
+    ctx2.fillStyle = i === 0 ? '#10b981' : '#3b82f6';
+    ctx2.beginPath();
+    ctx2.roundRect(x, y, colW, barH, 8);
+    ctx2.fill();
+
+    ctx2.fillStyle = txtColor;
+    ctx2.font = 'bold 13px sans-serif';
+    ctx2.textAlign = 'center';
+    ctx2.fillText(m.label.toUpperCase(), x + colW / 2, 210);
+    ctx2.font = '11px sans-serif';
+    ctx2.fillText(Math.round(m.val / 1000) + 'k', x + colW / 2, y - 6);
+  });
+  ctx2.textAlign = 'left';
+}
+
+// Events
+document.getElementById('prevMonth').onclick = () => {
+  state.viewMonth--;
+  if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+  state.selectedDay = null;
+  renderAll();
+};
+document.getElementById('nextMonth').onclick = () => {
+  state.viewMonth++;
+  if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+  state.selectedDay = null;
+  renderAll();
+};
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.getAttribute('data-view');
+    document.querySelectorAll('.view').forEach(sec => sec.classList.remove('active'));
+    document.getElementById('view-' + v).classList.add('active');
+    if (v === 'analytics') renderCharts();
+  };
+});
+
+document.getElementById('filterChips').onclick = (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  state.filter = chip.getAttribute('data-filter');
+  renderAll();
+};
+
+document.body.addEventListener('click', (e) => {
+  const tgl = e.target.getAttribute('data-toggle');
+  if (tgl) {
+    state.paidMap[tgl] = !state.paidMap[tgl];
+    saveData();
+    renderAll();
+  }
+  const del = e.target.getAttribute('data-del');
+  if (del && confirm('¿Eliminar este compromiso de todos los meses?')) {
+    state.items = state.items.filter(i => i.id !== del);
+    saveData();
+    renderAll();
+  }
+  const edt = e.target.getAttribute('data-edit');
+  if (edt) openModal(state.items.find(i => i.id === edt));
+});
+
+function openModal(item = null) {
+  document.getElementById('itemModal').classList.add('open');
+  document.getElementById('inpCalcMode').value = 'direct';
+  document.getElementById('grpTea').style.display = 'none';
+  if (item) {
+    document.getElementById('modalTitle').textContent = 'Editar Compromiso';
+    document.getElementById('editId').value = item.id;
+    document.getElementById('inpName').value = item.name;
+    document.getElementById('inpCategory').value = item.category;
+    document.getElementById('inpCurrency').value = item.currency;
+    document.getElementById('inpAmount').value = item.amount;
+    document.getElementById('inpTotalQuotas').value = item.totalQuotas;
+    document.getElementById('inpDueDay').value = item.dueDay;
+    document.getElementById('inpStartMonth').value = item.startMonth;
+  } else {
+    document.getElementById('modalTitle').textContent = 'Nuevo Compromiso';
+    document.getElementById('itemForm').reset();
+    document.getElementById('editId').value = '';
+    document.getElementById('inpStartMonth').value = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}`;
+  }
+}
+
+document.getElementById('btnOpenModal').onclick = () => openModal();
+document.getElementById('btnCloseModal').onclick = () => document.getElementById('itemModal').classList.remove('open');
+document.getElementById('inpCalcMode').onchange = (e) => {
+  const isTea = e.target.value === 'tea';
+  document.getElementById('grpTea').style.display = isTea ? 'flex' : 'none';
+  document.querySelector('#grpAmount label').textContent = isTea ? 'Capital Solicitado' : 'Valor de Cuota';
+};
+
+document.getElementById('itemForm').onsubmit = (e) => {
+  e.preventDefault();
+  const id = document.getElementById('editId').value || 'id_' + Date.now();
+  const n = Number(document.getElementById('inpTotalQuotas').value);
+  let amt = Number(document.getElementById('inpAmount').value);
+  if (document.getElementById('inpCalcMode').value === 'tea') {
+    const tea = Number(document.getElementById('inpTea').value) || 0;
+    const tem = (tea / 100) / 12;
+    amt = tem > 0 ? (amt * tem) / (1 - Math.pow(1 + tem, -n)) : amt / n;
+  }
+  const obj = {
+    id,
+    name: document.getElementById('inpName').value.trim(),
+    category: document.getElementById('inpCategory').value,
+    currency: document.getElementById('inpCurrency').value,
+    amount: Math.round(amt * 100) / 100,
+    totalQuotas: n,
+    dueDay: Number(document.getElementById('inpDueDay').value),
+    startMonth: document.getElementById('inpStartMonth').value
+  };
+  const idx = state.items.findIndex(i => i.id === id);
+  if (idx >= 0) state.items[idx] = obj; else state.items.push(obj);
+  saveData();
+  document.getElementById('itemModal').classList.remove('open');
+  renderAll();
+};
+
+// Settings listeners
+document.getElementById('selTheme').onchange = (e) => { state.settings.theme = e.target.value; saveData(); renderAll(); };
+document.getElementById('selLang').onchange = (e) => { state.settings.lang = e.target.value; saveData(); renderAll(); };
+document.getElementById('selBaseCurrency').onchange = (e) => { state.settings.baseCurrency = e.target.value; saveData(); renderAll(); };
+document.getElementById('btnCurrencyToggle').onclick = () => {
+  const order = ['ARS', 'USD', 'BRL'];
+  state.settings.baseCurrency = order[(order.indexOf(state.settings.baseCurrency) + 1) % order.length];
+  saveData(); renderAll();
+};
+document.getElementById('inpRateUSD').onchange = (e) => { state.settings.rateUSD = Number(e.target.value); saveData(); renderAll(); };
+document.getElementById('inpRateBRL').onchange = (e) => { state.settings.rateBRL = Number(e.target.value); saveData(); renderAll(); };
+document.getElementById('btnClearDay').onclick = () => { state.selectedDay = null; renderAll(); };
+
+// Export / Import / WhatsApp / PDF
+document.getElementById('btnWhatsApp').onclick = () => {
+  const ymKey = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}`;
+  let lines = [`📊 *FSL PAGOS (${ymKey})*`];
+  state.items.forEach(it => {
+    const q = getQuotaForMonth(it, state.viewYear, state.viewMonth);
+    if (!q) return;
+    const paid = state.paidMap[`${it.id}_${ymKey}`] ? '✅' : '⏳';
+    lines.push(`${paid} ${it.name} (${q}/${it.totalQuotas}) - Vto ${it.dueDay}: ${fmtMoney(it.amount, it.currency)}`);
+  });
+  navigator.clipboard.writeText(lines.join('\n'));
+  alert('Resumen copiado al portapapeles listo para pegar en WhatsApp.');
+};
+
+document.getElementById('btnPrintPDF').onclick = () => window.print();
+
+document.getElementById('btnExportJSON').onclick = () => {
+  const blob = new Blob([JSON.stringify({ version: '2.0.0', items: state.items, paidMap: state.paidMap, settings: state.settings }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `fsl-pagos-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+};
+
+document.getElementById('btnImportJSON').onclick = () => document.getElementById('fileImport').click();
+document.getElementById('fileImport').onchange = (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.items) state.items = data.items;
+      if (data.paidMap) state.paidMap = data.paidMap;
+      if (data.settings) state.settings = { ...state.settings, ...data.settings };
+      saveData(); renderAll();
+      alert('Respaldo importado correctamente.');
+    } catch (err) { alert('Archivo JSON inválido.'); }
+  };
+  reader.readAsText(f);
+};
+
+// PWA Service Worker & Install prompt
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('btnInstallPWA');
+  btn.style.display = 'inline-block';
+  btn.onclick = async () => {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    btn.style.display = 'none';
+  };
+});
+
+loadData();
+renderAll();
+</script>
+</body>
+</html>
